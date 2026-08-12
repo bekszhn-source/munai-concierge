@@ -8,12 +8,6 @@
 import { useEffect, useState } from 'react'
 import { USER } from '../data/company.js'
 
-const SCALES = [
-  { label: 'Справка для банка', before: '21 день', after: '2 мин', ratio: 0.01 },
-  { label: 'Доступы новичку', before: '9 дней', after: '1 день', ratio: 0.11 },
-  { label: 'Вопрос по ДМС', before: 'без ответа', after: 'сразу', ratio: 0.02 },
-]
-
 export default function ShiftStrip({ t }) {
   const total = USER.shiftLength
   const current = USER.shiftDay
@@ -81,32 +75,6 @@ export default function ShiftStrip({ t }) {
         </div>
       </div>
 
-      <div className="shift-scales">
-        {SCALES.map((s) => (
-          <div className="scale" key={s.label}>
-            <div className="scale-label">{s.label}</div>
-            <div className="scale-bars">
-              <div className="scale-row">
-                <span className="mono scale-tag was">{t.was}</span>
-                <div className="scale-track">
-                  <div className="scale-fill was" style={{ width: '100%' }} />
-                </div>
-                <span className="mono scale-val was">{s.before}</span>
-              </div>
-              <div className="scale-row">
-                <span className="mono scale-tag now">{t.now}</span>
-                <div className="scale-track">
-                  <div
-                    className="scale-fill now"
-                    style={{ width: `${Math.max(2, s.ratio * 100)}%` }}
-                  />
-                </div>
-                <span className="mono scale-val now">{s.after}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
     </section>
   )
 }
