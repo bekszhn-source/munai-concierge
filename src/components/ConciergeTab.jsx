@@ -41,9 +41,12 @@ function Message({ m, t }) {
   return (
     <div className="msg msg-agent">
       <div className="bubble">
-        {m.content.split('\n').map((line, i) =>
-          line.trim() ? <p key={i}>{line}</p> : <br key={i} />
-        )}
+        {m.content
+          .split('\n')
+          .filter((line) => line.trim())
+          .map((line, i) => (
+            <p key={i}>{line}</p>
+          ))}
         {m.source && (
           <div className="src mono">
             <span className="src-tag">{t.source}</span> {m.source}
