@@ -36,7 +36,14 @@ export default function ShiftStrip({ t }) {
       if (p < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+
+    // Страховка: в фоновой вкладке rAF не тикает — полоса обязана дорисоваться всё равно.
+    const fallback = setTimeout(() => setDrawn(current), duration + 200)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      clearTimeout(fallback)
+    }
   }, [current])
 
   return (
