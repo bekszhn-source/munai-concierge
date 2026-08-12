@@ -17,14 +17,17 @@ const SCALES = [
 export default function ShiftStrip({ t }) {
   const total = USER.shiftLength
   const current = USER.shiftDay
-  const [drawn, setDrawn] = useState(0)
+  // Полоса стартует уже заполненной: если анимация не запустится
+  // (скрытая вкладка, отключённый rAF, prefers-reduced-motion) — она всё равно верна.
+  const [drawn, setDrawn] = useState(current)
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
+    if (reduced || document.hidden) {
       setDrawn(current)
       return
     }
+    setDrawn(0)
     const start = performance.now()
     const duration = 1500
     let raf
