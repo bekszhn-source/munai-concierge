@@ -5,6 +5,7 @@ import ShiftStrip from './components/ShiftStrip.jsx'
 import ConciergeTab from './components/ConciergeTab.jsx'
 import JourneyTab from './components/JourneyTab.jsx'
 import InsightsTab from './components/InsightsTab.jsx'
+import InfoTab from './components/InfoTab.jsx'
 import DocumentModal from './components/DocumentModal.jsx'
 import RatingModal from './components/RatingModal.jsx'
 import { OrnamentDivider } from './components/Ornament.jsx'
@@ -13,7 +14,7 @@ import { useT } from './i18n.js'
 import { runLocalAgent } from './agent/localAgent.js'
 import { askClaude, isLiveConfigured } from './agent/claude.js'
 import { routeIntent } from './data/departments.js'
-import { ENPS_BASE, USER } from './data/company.js'
+import { ENPS_BASE, USER, COMPANY } from './data/company.js'
 
 /** Нумерация заявок начинается с 1847 — номер из демо-сценария PRD §11. */
 let ticketSeq = 1846
@@ -25,7 +26,7 @@ const greeting = (lang) =>
 
 export default function App() {
   const [lang, setLang] = useState('ru')
-  const [tab, setTab] = useState(1)
+  const [tab, setTab] = useState(0)
   const [online, setOnline] = useState(navigator.onLine)
 
   const t = useT(lang)
@@ -177,10 +178,17 @@ export default function App() {
   }
 
   const TABS = [
+    { n: 0, name: t.tabInfo, sub: t.tabInfoSub },
     { n: 1, name: t.tab1, sub: t.tab1Sub },
     { n: 2, name: t.tab2, sub: t.tab2Sub },
     { n: 3, name: t.tab3, sub: t.tab3Sub },
   ]
+
+  /** Из справочника можно сразу уйти в чат с готовым вопросом. */
+  const askFromInfo = (text) => {
+    setTab(1)
+    send(text)
+  }
 
   return (
     <div className="app">
@@ -188,12 +196,22 @@ export default function App() {
 
       <main className="main">
         <section className="hero">
-          <h1 className="hero-title">
-            {t.heroTitle.split('\n').map((l, i) => (
-              <span key={i}>{l}</span>
-            ))}
-          </h1>
+          <span className="hero-kicker mono">{t.heroKicker}</span>
+          <h1 className="hero-title">{t.heroTitle}</h1>
           <p className="hero-lead">{t.heroLead}</p>
+          <dl className="facts">
+            {[
+              [COMPANY.employees.toLocaleString('ru-RU'), t.factEmployees],
+              [COMPANY.rotational.toLocaleString('ru-RU'), t.factRotational],
+              [COMPANY.fields, t.factFields],
+              [COMPANY.hrTeam, t.factHr],
+            ].map(([v, l]) => (
+              <div className="fact" key={l}>
+                <dt className="fact-value">{v}</dt>
+                <dd className="fact-label mono">{l}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <OrnamentDivider />
@@ -211,7 +229,7 @@ export default function App() {
               className={'tab' + (tab === x.n ? ' is-active' : '')}
               onClick={() => setTab(x.n)}
             >
-              <span className="mono tab-num">0{x.n}</span>
+              <span className="mono tab-num">0{x.n + 1}</span>
               <span className="tab-name">{x.name}</span>
               <span className="tab-sub mono">{x.sub}</span>
             </button>
@@ -219,6 +237,7 @@ export default function App() {
         </nav>
 
         <div className="tab-body" role="tabpanel">
+          {tab === 0 && <InfoTab t={t} lang={lang} onAsk={askFromInfo} />}
           {tab === 1 && (
             <ConciergeTab
               t={t}
